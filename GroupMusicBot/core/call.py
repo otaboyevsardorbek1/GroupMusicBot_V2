@@ -1,5 +1,5 @@
 import os
-import config
+from GroupMusicBot import config
 import asyncio
 
 from typing import Union
@@ -15,7 +15,14 @@ from pytgcalls.exceptions import (
     AlreadyJoinedError,
     NoActiveGroupCall,
 )
-from pytgcalls.types import Update, MediaStream, AudioQuality, VideoQuality, StreamAudioEnded, ChatUpdate
+from pytgcalls.types import (
+    Update,
+    MediaStream,
+    AudioQuality,
+    VideoQuality,
+    StreamAudioEnded,
+    ChatUpdate,
+)
 
 from GroupMusicBot.misc import db
 from GroupMusicBot import LOGGER, YouTube, app
@@ -35,7 +42,11 @@ from GroupMusicBot.utils.database import (
 from GroupMusicBot.utils.exceptions import AssistantErr
 from GroupMusicBot.utils.inline.play import stream_markup
 from GroupMusicBot.utils.stream.autoclear import auto_clean
-from GroupMusicBot.utils.formatters import check_duration, seconds_to_min, speed_converter
+from GroupMusicBot.utils.formatters import (
+    check_duration,
+    seconds_to_min,
+    speed_converter,
+)
 
 autoend = {}
 counter = {}
@@ -118,38 +129,38 @@ class Call(PyTgCalls):
         try:
             await _clear_(chat_id)
             await assistant.leave_call(chat_id)
-        except:
+        except ValueError:
             pass
 
     async def stop_stream_force(self, chat_id: int):
         try:
             if config.STRING1:
                 await self.one.leave_call(chat_id)
-        except:
+        except ValueError:
             pass
         try:
             if config.STRING2:
                 await self.two.leave_call(chat_id)
-        except:
+        except ValueError:
             pass
         try:
             if config.STRING3:
                 await self.three.leave_call(chat_id)
-        except:
+        except ValueError:
             pass
         try:
             if config.STRING4:
                 await self.four.leave_call(chat_id)
-        except:
+        except ValueError:
             pass
         try:
             if config.STRING5:
                 await self.five.leave_call(chat_id)
-        except:
+        except ValueError:
             pass
         try:
             await _clear_(chat_id)
-        except:
+        except ValueError:
             pass
 
     async def speedup_stream(self, chat_id: int, file_path, speed, playing):
@@ -227,13 +238,13 @@ class Call(PyTgCalls):
         try:
             check = db.get(chat_id)
             check.pop(0)
-        except:
+        except ValueError:
             pass
         await remove_active_video_chat(chat_id)
         await remove_active_chat(chat_id)
         try:
             await assistant.leave_call(chat_id)
-        except:
+        except ValueError:
             pass
 
     async def skip_stream(
@@ -347,11 +358,11 @@ class Call(PyTgCalls):
             if not check:
                 await _clear_(chat_id)
                 return await client.leave_call(chat_id)
-        except:
+        except ValueError:
             try:
                 await _clear_(chat_id)
                 return await client.leave_call(chat_id)
-            except:
+            except ValueError:
                 return
         else:
             queued = check[0]["file"]
@@ -420,7 +431,7 @@ class Call(PyTgCalls):
                         videoid=True,
                         video=True if str(streamtype) == "video" else False,
                     )
-                except:
+                except ValueError:
                     return await mystic.edit_text(
                         _["call_6"], disable_web_page_preview=True
                     )
@@ -438,7 +449,7 @@ class Call(PyTgCalls):
                     )
                 try:
                     await client.play(chat_id, stream)
-                except:
+                except ValueError:
                     return await app.send_message(
                         original_chat_id,
                         text=_["call_6"],
@@ -467,11 +478,13 @@ class Call(PyTgCalls):
                         VideoQuality.FHD_1080p,
                     )
                     if str(streamtype) == "video"
-                    else MediaStream(videoid, AudioQuality.STUDIO, VideoQuality.FHD_1080p)
+                    else MediaStream(
+                        videoid, AudioQuality.STUDIO, VideoQuality.FHD_1080p
+                    )
                 )
                 try:
                     await client.play(chat_id, stream)
-                except:
+                except ValueError:
                     return await app.send_message(
                         original_chat_id,
                         text=_["call_6"],
@@ -500,7 +513,7 @@ class Call(PyTgCalls):
                     )
                 try:
                     await client.play(chat_id, stream)
-                except:
+                except ValueError:
                     return await app.send_message(
                         original_chat_id,
                         text=_["call_6"],
@@ -509,9 +522,11 @@ class Call(PyTgCalls):
                     button = stream_markup(_, chat_id)
                     run = await app.send_photo(
                         chat_id=original_chat_id,
-                        photo=config.TELEGRAM_AUDIO_URL
-                        if str(streamtype) == "audio"
-                        else config.TELEGRAM_VIDEO_URL,
+                        photo=(
+                            config.TELEGRAM_AUDIO_URL
+                            if str(streamtype) == "audio"
+                            else config.TELEGRAM_VIDEO_URL
+                        ),
                         caption=_["stream_1"].format(
                             config.SUPPORT_GROUP, title[:23], check[0]["dur"], user
                         ),

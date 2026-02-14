@@ -1,5 +1,5 @@
 import sys
-import config
+from GroupMusicBot import config
 
 from pyrogram import Client, errors
 from pyrogram.enums import ChatMemberStatus, ParseMode

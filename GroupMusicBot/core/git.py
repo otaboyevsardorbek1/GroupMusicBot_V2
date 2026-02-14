@@ -1,5 +1,5 @@
 import shlex
-import config
+from GroupMusicBot import config
 import asyncio
 from typing import Tuple
 
